@@ -1,204 +1,541 @@
 ---
 /**
- * SHA256.US — Vista Oficial de Acceso Pericial (Código de 6 Dígitos + Enlace Mágico por Correo)
+ * SHA256.US — Vista Oficial de Acceso Pericial (Rediseño UX/UI USWDS 3.14 + Seguridad Forense)
  *
- * Diseño simple, rápido y seguro (USWDS 3.14 DC3 Light Theme):
- *  - Cero contraseñas locales, cero Google Cloud Console, cero apps autenticadoras.
- *  - Paso 1: Ingresar correo del perito autorizado (lista blanca estricta de 2 peritos).
- *  - Paso 2: Introducir código de 6 dígitos enviado al correo (válido 5 min, un solo uso)
- *            o hacer clic en el Enlace Mágico de 1 clic incluido en el mismo correo.
+ * Estándares de Diseño y Seguridad Aplicados:
+ *  - USWDS 3.14 DC3 Cyber Forensics Light Theme (#112E51 Navy, #005EA2 Vivid Blue, #D9A700 Gold, #F0F4F8 Canvas)
+ *  - NIST SP 800-63B: Autenticación sin contraseña (OTP 6 dígitos CSPRNG + Enlace Mágico 256-bit),
+ *    soporte completo de pegado (paste) y autocomplete="one-time-code", TTL 5 min, uso único.
+ *  - NIST SP 800-53 (AC-8): Aviso explícito de uso autorizado y auditoría inmutable SHA-256.
+ *  - OWASP ASVS v4.0.3: Validación CSRF (X-CSRF-Token), Rate Limiting (5 intentos / 15 min),
+ *    cookies HttpOnly/SameSite=Lax, expiración 30 min inactividad / 8 h absolutas, sin localStorage.
+ *  - WCAG 2.1 AA / Divulgación Progresiva: Step Indicator de 2 fases, validación en línea accesible,
+ *    baja carga cognitiva y estados claros de recuperación.
  */
 import Icon from '../uswds/Icon.astro';
 ---
 
 <div class="grid-row flex-justify-center">
-  <div class="grid-col-12 tablet:grid-col-10 desktop:grid-col-7 widescreen:grid-col-6">
-    <div class="usa-card width-full bg-white shadow-2 radius-md border-1px border-base-lighter">
-      <div class="usa-card__container padding-3 tablet:padding-5">
-        <!-- Encabezado Institucional -->
-        <div class="text-center margin-bottom-3">
-          <img src="/logo.png?v=2" alt="Logo SHA256.US" class="width-8 height-8 margin-bottom-1 display-inline-block" />
-          <h1 class="margin-top-0 margin-bottom-1 font-heading-lg text-ink">
-            Acceso a Bóveda Pericial
-          </h1>
-          <p class="usa-intro margin-top-0 margin-bottom-105 font-body-sm text-base-dark">
-            CMS de Cumplimiento Normativo ISO/IEC 27037 y Cadena de Custodia MUCC-2017
-          </p>
-          <div class="display-flex flex-wrap flex-justify-center grid-gap-1">
-            <span class="usa-tag bg-primary-darker text-white font-mono-3xs">CÓDIGO OTP 6 DÍGITOS</span>
-            <span class="usa-tag bg-primary text-white font-mono-3xs">ENLACE MÁGICO 1 CLIC</span>
-            <span class="usa-tag bg-base-lighter text-ink font-mono-3xs">SIN CONTRASEÑAS</span>
-          </div>
-        </div>
-
-        <!-- Alerta de Estado / Error -->
-        <div
-          id="login-error-alert"
-          class="usa-alert usa-alert--error usa-alert--slim margin-bottom-3 radius-md"
-          role="alert"
-          hidden
+  <div class="grid-col-12 desktop:grid-col-11 widescreen:grid-col-10">
+    <div class="fcco-auth-shell bg-white radius-lg shadow-3 border-1px border-base-lighter overflow-hidden">
+      <div class="grid-row">
+        <!-- ====================================================================
+             PANEL IZQUIERDO: Identidad Institucional, Postura de Seguridad y AC-8
+             ==================================================================== -->
+        <aside
+          class="grid-col-12 desktop:grid-col-5 fcco-auth-aside text-white padding-3 tablet:padding-4 desktop:padding-5 display-flex flex-column flex-justify"
+          aria-label="Postura de seguridad y aviso de uso autorizado"
         >
-          <div class="usa-alert__body">
-            <p class="usa-alert__text font-sans-2xs" id="login-error-msg"></p>
-          </div>
-        </div>
-
-        <!-- ================================================================
-             ESTADO (a): Solicitar Código de 6 Dígitos / Enlace Mágico al Correo
-             ================================================================ -->
-        <section id="state-email-request" aria-labelledby="heading-email-request">
-          <h2 id="heading-email-request" class="usa-sr-only">
-            Solicitar código de acceso por correo electrónico
-          </h2>
-
-          <div class="usa-summary-box margin-bottom-3" role="region" aria-label="Cómo iniciar sesión">
-            <div class="usa-summary-box__body">
-              <p class="usa-summary-box__heading font-heading-xs margin-bottom-05">
-                Ingreso Rápido y Seguro Sin Contraseña
-              </p>
-              <div class="usa-summary-box__text font-body-2xs">
-                Escriba su correo de perito autorizado. Le enviaremos al instante un <strong>código de 6 dígitos</strong> y un <strong>botón de 1 clic</strong> válidos por 5 minutos (un solo uso).
+          <div>
+            <!-- Marca Institucional -->
+            <div class="display-flex flex-align-center margin-bottom-3">
+              <div class="fcco-auth-logo-ring margin-right-2 flex-auto-none">
+                <img
+                  src="/logo.png?v=2"
+                  alt="Escudo SHA256.US"
+                  width="48"
+                  height="48"
+                  class="display-block"
+                />
               </div>
-            </div>
-          </div>
-
-          <form id="form-request-otp" class="usa-form width-full maxw-full">
-            <fieldset class="usa-fieldset">
-              <legend class="usa-sr-only">Correo electrónico del perito autorizado</legend>
-
-              <label class="usa-label text-bold font-sans-xs margin-top-0" for="input-email">
-                Correo Electrónico del Perito Autorizado
-                <abbr title="obligatorio" class="usa-hint usa-hint--required">*</abbr>
-              </label>
-              <input
-                class="usa-input font-mono-sm"
-                id="input-email"
-                name="email"
-                type="email"
-                autocomplete="email"
-                autocapitalize="off"
-                autocorrect="off"
-                placeholder="perito@gmail.com"
-                required
-              />
-
-              <button
-                type="submit"
-                id="btn-request-otp"
-                class="usa-button width-full margin-top-3 font-sans-sm padding-y-105 display-flex flex-align-center flex-justify-center"
-              >
-                <Icon name="mail" className="margin-right-1 text-white" />
-                <span>Enviar Código de Acceso al Correo</span>
-              </button>
-            </fieldset>
-          </form>
-
-          <p class="font-sans-3xs text-base-dark text-center margin-top-2 margin-bottom-0">
-            Solo los 2 correos autorizados en la lista blanca de SHA256.US pueden recibir códigos de acceso.
-          </p>
-        </section>
-
-        <!-- ================================================================
-             ESTADO (b): Introducir Código de 6 Dígitos Enviado al Correo
-             ================================================================ -->
-        <section id="state-otp-verify" aria-labelledby="heading-otp-verify" hidden>
-          <div class="bg-base-lightest border-1px border-base-lighter padding-2 radius-md margin-bottom-3">
-            <div class="display-flex flex-align-center flex-justify">
               <div>
-                <span class="usa-tag bg-success-dark text-white font-mono-3xs">CÓDIGO ENVIADO</span>
-                <h2 id="heading-otp-verify" class="font-heading-sm margin-top-1 margin-bottom-05 text-ink">
-                  Revise su correo e ingrese los 6 dígitos
-                </h2>
-                <p class="font-mono-2xs text-base-dark margin-0">
-                  Enviado a: <strong id="otp-target-email">---</strong>
+                <span class="fcco-auth-kicker font-mono-3xs text-uppercase display-block">
+                  SHA256.US · Bóveda Pericial
+                </span>
+                <p class="font-heading-md text-bold text-white margin-0 line-height-sans-2">
+                  Forensic Chief Compliance Officer
                 </p>
               </div>
-              <span id="otp-ttl-badge" class="usa-tag bg-accent-warm-dark text-white font-mono-3xs">
-                EXPIRA EN 5:00
-              </span>
             </div>
+
+            <p class="font-body-2xs fcco-auth-muted margin-top-0 margin-bottom-3 line-height-sans-4">
+              Sistema de Gestión de Cumplimiento Forense conforme a <strong>ISO/IEC 27037</strong>,
+              <strong>MUCC-2017</strong> y <strong>COPP Art. 187</strong>.
+            </p>
+
+            <!-- Controles de Seguridad Activos (Escaneable, sin sobrecarga) -->
+            <div class="fcco-auth-divider margin-bottom-205"></div>
+            <p class="font-mono-3xs text-uppercase fcco-auth-kicker margin-top-0 margin-bottom-105">
+              Controles de Acceso Activos
+            </p>
+            <ul class="usa-list usa-list--unstyled fcco-auth-checklist margin-0">
+              <li class="display-flex flex-align-start margin-bottom-105">
+                <Icon name="verified_user" className="fcco-auth-icon-gold margin-right-105 margin-top-2px flex-auto-none" />
+                <div>
+                  <span class="font-sans-2xs text-bold text-white display-block">Acceso Sin Contraseñas (NIST 800-63B)</span>
+                  <span class="font-sans-3xs fcco-auth-muted">Código OTP de 6 dígitos o enlace de 1 clic (uso único, 5 min).</span>
+                </div>
+              </li>
+              <li class="display-flex flex-align-start margin-bottom-105">
+                <Icon name="lock" className="fcco-auth-icon-gold margin-right-105 margin-top-2px flex-auto-none" />
+                <div>
+                  <span class="font-sans-2xs text-bold text-white display-block">Sesión Blindada (OWASP ASVS)</span>
+                  <span class="font-sans-3xs fcco-auth-muted">Cookie HttpOnly, protección CSRF y cierre automático (30m / 8h).</span>
+                </div>
+              </li>
+              <li class="display-flex flex-align-start">
+                <Icon name="security" className="fcco-auth-icon-gold margin-right-105 margin-top-2px flex-auto-none" />
+                <div>
+                  <span class="font-sans-2xs text-bold text-white display-block">Auditoría Criptográfica (ISO 27001)</span>
+                  <span class="font-sans-3xs fcco-auth-muted">Cada acceso o rechazo queda sellado en cadena SHA-256 inmutable.</span>
+                </div>
+              </li>
+            </ul>
           </div>
 
-          <form id="form-verify-otp" class="usa-form width-full maxw-full">
-            <fieldset class="usa-fieldset">
-              <legend class="usa-sr-only">Código de verificación de 6 dígitos</legend>
-
-              <label class="usa-label text-bold font-sans-xs margin-top-0" for="input-otp-code">
-                Código de Acceso (6 dígitos)
-                <abbr title="obligatorio" class="usa-hint usa-hint--required">*</abbr>
-              </label>
-              <span class="usa-hint font-sans-3xs text-base-dark" id="hint-otp-code">
-                También puede hacer clic directamente en el botón "Ingresar en 1 Clic" dentro del correo recibido.
-              </span>
-              <input
-                id="input-otp-code"
-                name="otpCode"
-                type="text"
-                class="usa-input font-mono-lg letter-spacing-2 text-center text-bold"
-                inputmode="numeric"
-                pattern="[0-9\s]{6,8}"
-                maxlength="7"
-                autocomplete="one-time-code"
-                placeholder="000 000"
-                aria-describedby="hint-otp-code"
-                required
-              />
-
-              <button
-                type="submit"
-                id="btn-verify-otp"
-                class="usa-button width-full margin-top-3 font-sans-sm padding-y-105"
-              >
-                Verificar e Ingresar a la Bóveda
-              </button>
-            </fieldset>
-          </form>
-
-          <div class="display-flex flex-wrap flex-justify flex-align-center margin-top-2 padding-top-2 border-top-1px border-base-lighter">
-            <button
-              type="button"
-              id="btn-resend-otp"
-              class="usa-button usa-button--unstyled font-sans-2xs text-primary"
-              disabled
+          <!-- Aviso de Uso Autorizado (NIST SP 800-53 AC-8) + Estado TLS -->
+          <div class="margin-top-4 padding-top-205 fcco-auth-notice-wrap">
+            <div
+              id="tls-status-pill"
+              class="display-inline-flex flex-align-center fcco-tls-pill margin-bottom-105 font-mono-3xs"
+              aria-live="polite"
             >
-              Reenviar código (45s)
-            </button>
-            <button
-              type="button"
-              id="btn-change-email"
-              class="usa-button usa-button--unstyled font-sans-2xs text-base-dark"
-            >
-              Cambiar correo
-            </button>
-          </div>
-        </section>
-
-        <!-- ================================================================
-             ESTADO (c): Verificación Automática de Enlace Mágico (?magic=...)
-             ================================================================ -->
-        <section id="state-magic-verifying" aria-labelledby="heading-magic-verifying" hidden>
-          <div class="bg-base-lightest border-1px border-base-lighter padding-4 radius-md text-center">
-            <Icon name="verified_user" className="text-primary width-5 height-5 margin-bottom-1" />
-            <h2 id="heading-magic-verifying" class="font-heading-md margin-top-0 margin-bottom-1 text-ink">
-              Verificando Enlace Mágico Seguro...
-            </h2>
-            <p class="font-body-2xs text-base-dark margin-0">
-              Validando token criptográfico de un solo uso y abriendo su sesión pericial en SHA256.US.
+              <span class="fcco-tls-dot margin-right-1" aria-hidden="true"></span>
+              <span id="tls-status-text">Verificando canal de transporte...</span>
+            </div>
+            <p class="font-sans-3xs fcco-auth-muted margin-0 line-height-sans-3">
+              <strong class="text-white">Aviso de Uso Autorizado (AC-8):</strong> Uso exclusivo para peritos
+              registrados en la lista blanca de SHA256.US. Todo intento de acceso (autorizado o denegado),
+              dirección IP y marca temporal se registra para fines de auditoría forense.
             </p>
           </div>
-        </section>
+        </aside>
 
-        <!-- Pie de Garantía Criptográfica -->
-        <div class="margin-top-3 border-top-1px border-base-lighter padding-top-2 text-center">
-          <p class="font-sans-3xs text-base-dark margin-0 display-inline-flex flex-align-center">
-            <Icon name="lock" className="margin-right-05 text-primary" />
-            <span>Sesión protegida con cookie HttpOnly, expiración 30m/8h, CSRF y auditoría inmutable SHA-256.</span>
-          </p>
+        <!-- ====================================================================
+             PANEL DERECHO: Flujo Guiado de Autenticación en 2 Pasos (USWDS)
+             ==================================================================== -->
+        <div class="grid-col-12 desktop:grid-col-7 padding-3 tablet:padding-4 desktop:padding-5 display-flex flex-column flex-justify">
+          <div>
+            <!-- Encabezado de Acción -->
+            <div class="margin-bottom-3">
+              <h1 class="font-heading-lg text-ink margin-top-0 margin-bottom-05">
+                Iniciar Sesión Pericial
+              </h1>
+              <p class="font-body-xs text-base-dark margin-0">
+                Autenticación verificada por correo electrónico para peritos autorizados.
+              </p>
+            </div>
+
+            <!-- Indicador de Pasos Oficial USWDS (.usa-step-indicator) -->
+            <div
+              class="usa-step-indicator usa-step-indicator--counters-sm margin-bottom-3"
+              aria-label="Progreso de inicio de sesión"
+            >
+              <ol class="usa-step-indicator__segments">
+                <li
+                  id="step-seg-1"
+                  class="usa-step-indicator__segment usa-step-indicator__segment--current"
+                  aria-current="step"
+                >
+                  <span class="usa-step-indicator__segment-label">
+                    Identificación <span class="usa-sr-only">en curso</span>
+                  </span>
+                </li>
+                <li id="step-seg-2" class="usa-step-indicator__segment">
+                  <span class="usa-step-indicator__segment-label">
+                    Verificación OTP <span class="usa-sr-only">pendiente</span>
+                  </span>
+                </li>
+              </ol>
+              <div class="usa-step-indicator__header margin-top-1">
+                <h2 class="usa-step-indicator__heading font-heading-sm">
+                  <span class="usa-step-indicator__heading-counter">
+                    <span class="usa-sr-only">Paso</span>
+                    <span class="usa-step-indicator__current-step" id="step-current-num">1</span>
+                    <span class="usa-step-indicator__total-steps">de 2</span>
+                  </span>
+                  <span class="usa-step-indicator__heading-text" id="step-current-label">
+                    Identificación del Perito
+                  </span>
+                </h2>
+              </div>
+            </div>
+
+            <!-- Alerta Accesible de Estado / Error / Rate-Limit -->
+            <div
+              id="login-error-alert"
+              class="usa-alert usa-alert--error usa-alert--slim margin-bottom-3 radius-md"
+              role="alert"
+              aria-live="assertive"
+              hidden
+            >
+              <div class="usa-alert__body">
+                <p class="usa-alert__text font-sans-2xs" id="login-error-msg"></p>
+              </div>
+            </div>
+
+            <!-- ================================================================
+                 ESTADO (a): Solicitar Código de 6 Dígitos / Enlace Mágico al Correo
+                 ================================================================ -->
+            <section id="state-email-request" aria-labelledby="heading-email-request">
+              <h2 id="heading-email-request" class="usa-sr-only">
+                Solicitar código de acceso por correo electrónico
+              </h2>
+
+              <form id="form-request-otp" class="usa-form width-full maxw-full" novalidate>
+                <fieldset class="usa-fieldset">
+                  <legend class="usa-sr-only">Correo electrónico del perito autorizado</legend>
+
+                  <div id="group-email" class="usa-form-group margin-top-0">
+                    <label
+                      id="label-email"
+                      class="usa-label text-bold font-sans-xs margin-top-0"
+                      for="input-email"
+                    >
+                      Correo Electrónico Institucional o Autorizado
+                      <abbr title="obligatorio" class="usa-hint usa-hint--required">*</abbr>
+                    </label>
+                    <span class="usa-hint font-sans-3xs text-base-dark" id="hint-email">
+                      Recibirá un código de 6 dígitos y un enlace seguro de 1 clic válido por 5 minutos.
+                    </span>
+                    <span
+                      id="email-inline-error"
+                      class="usa-error-message font-sans-3xs"
+                      role="alert"
+                      hidden
+                    ></span>
+                    <input
+                      class="usa-input font-mono-sm fcco-auth-input"
+                      id="input-email"
+                      name="email"
+                      type="email"
+                      inputmode="email"
+                      autocomplete="email"
+                      autocapitalize="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      placeholder="perito@ejemplo.com"
+                      aria-describedby="hint-email"
+                      required
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    id="btn-request-otp"
+                    class="usa-button width-full margin-top-3 font-sans-sm padding-y-105 display-flex flex-align-center flex-justify-center"
+                  >
+                    <Icon name="mail" className="margin-right-1 text-white" />
+                    <span id="btn-request-otp-label">Enviar Código de Acceso al Correo</span>
+                  </button>
+                </fieldset>
+              </form>
+
+              <!-- Divulgación Progresiva (USWDS Accordion) para reducir sobrecarga cognitiva -->
+              <div class="usa-accordion usa-accordion--bordered margin-top-3">
+                <h3 class="usa-accordion__heading">
+                  <button
+                    type="button"
+                    class="usa-accordion__button font-sans-2xs text-ink bg-base-lightest"
+                    aria-expanded="false"
+                    aria-controls="acc-auth-help"
+                  >
+                    ¿Cómo funciona el acceso sin contraseña?
+                  </button>
+                </h3>
+                <div id="acc-auth-help" class="usa-accordion__content usa-prose font-sans-3xs text-base-darker" hidden>
+                  <ol class="margin-y-0 padding-left-205 line-height-sans-4">
+                    <li class="margin-bottom-05">
+                      Ingrese su correo registrado en la lista blanca de peritos de <strong>SHA256.US</strong>.
+                    </li>
+                    <li class="margin-bottom-05">
+                      El servidor genera un <strong>código OTP de 6 dígitos</strong> y un <strong>enlace de 1 clic</strong> almacenados únicamente como hash SHA-256.
+                    </li>
+                    <li>
+                      El código expira en <strong>5 minutos</strong>, permite máximo <strong>5 intentos</strong> y se invalida al instante tras su primer uso.
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            </section>
+
+            <!-- ================================================================
+                 ESTADO (b): Introducir Código de 6 Dígitos Enviado al Correo
+                 ================================================================ -->
+            <section id="state-otp-verify" aria-labelledby="heading-otp-verify" hidden>
+              <div class="fcco-otp-banner bg-base-lightest border-1px border-base-lighter padding-2 radius-md margin-bottom-3">
+                <div class="display-flex flex-wrap flex-align-center flex-justify grid-gap-1">
+                  <div>
+                    <div class="display-flex flex-align-center margin-bottom-05">
+                      <Icon name="check_circle" className="text-success-dark margin-right-05" />
+                      <span class="font-mono-3xs text-bold text-success-dark text-uppercase">
+                        Código enviado al correo
+                      </span>
+                    </div>
+                    <h2 id="heading-otp-verify" class="font-heading-sm margin-0 text-ink">
+                      Ingrese los 6 dígitos de verificación
+                    </h2>
+                    <p class="font-mono-2xs text-base-dark margin-top-05 margin-bottom-0">
+                      Destino: <strong id="otp-target-email" class="text-ink">---</strong>
+                    </p>
+                  </div>
+                  <div class="display-flex flex-align-center">
+                    <span
+                      id="otp-ttl-badge"
+                      class="usa-tag bg-primary-darker text-white font-mono-3xs display-inline-flex flex-align-center"
+                      aria-live="off"
+                    >
+                      EXPIRA EN 5:00
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <form id="form-verify-otp" class="usa-form width-full maxw-full" novalidate>
+                <fieldset class="usa-fieldset">
+                  <legend class="usa-sr-only">Código de verificación de 6 dígitos</legend>
+
+                  <div id="group-otp" class="usa-form-group margin-top-0">
+                    <label
+                      id="label-otp"
+                      class="usa-label text-bold font-sans-xs margin-top-0"
+                      for="input-otp-code"
+                    >
+                      Código de Acceso (6 dígitos)
+                      <abbr title="obligatorio" class="usa-hint usa-hint--required">*</abbr>
+                    </label>
+                    <span class="usa-hint font-sans-3xs text-base-dark" id="hint-otp-code">
+                      Puede pegar el código directamente desde su correo o usar el botón «Ingresar en 1 Clic».
+                    </span>
+                    <span
+                      id="otp-inline-error"
+                      class="usa-error-message font-sans-3xs"
+                      role="alert"
+                      hidden
+                    ></span>
+                    <input
+                      id="input-otp-code"
+                      name="otpCode"
+                      type="text"
+                      class="usa-input fcco-otp-input font-mono-xl text-center text-bold"
+                      inputmode="numeric"
+                      pattern="[0-9\s]{6,7}"
+                      maxlength="7"
+                      autocomplete="one-time-code"
+                      autocapitalize="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      placeholder="000 000"
+                      aria-describedby="hint-otp-code"
+                      required
+                    />
+
+                    <!-- Indicador visual de progreso de los 6 dígitos -->
+                    <div
+                      id="otp-digit-dots"
+                      class="fcco-otp-dots margin-top-105"
+                      aria-hidden="true"
+                    >
+                      <span class="fcco-otp-dot" data-dot="0"></span>
+                      <span class="fcco-otp-dot" data-dot="1"></span>
+                      <span class="fcco-otp-dot" data-dot="2"></span>
+                      <span class="fcco-otp-sep"></span>
+                      <span class="fcco-otp-dot" data-dot="3"></span>
+                      <span class="fcco-otp-dot" data-dot="4"></span>
+                      <span class="fcco-otp-dot" data-dot="5"></span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    id="btn-verify-otp"
+                    class="usa-button width-full margin-top-3 font-sans-sm padding-y-105 display-flex flex-align-center flex-justify-center"
+                  >
+                    <Icon name="verified_user" className="margin-right-1 text-white" />
+                    <span id="btn-verify-otp-label">Verificar e Ingresar a la Bóveda</span>
+                  </button>
+                </fieldset>
+              </form>
+
+              <div class="display-flex flex-wrap flex-justify flex-align-center grid-gap-1 margin-top-3 padding-top-2 border-top-1px border-base-lighter">
+                <button
+                  type="button"
+                  id="btn-resend-otp"
+                  class="usa-button usa-button--unstyled font-sans-2xs text-primary text-bold"
+                  disabled
+                >
+                  Reenviar código (45s)
+                </button>
+                <button
+                  type="button"
+                  id="btn-change-email"
+                  class="usa-button usa-button--unstyled font-sans-2xs text-base-dark display-inline-flex flex-align-center"
+                >
+                  <Icon name="arrow_back" className="margin-right-05" />
+                  <span>Cambiar correo</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- ================================================================
+                 ESTADO (c): Verificación Automática de Enlace Mágico (?magic=...)
+                 ================================================================ -->
+            <section id="state-magic-verifying" aria-labelledby="heading-magic-verifying" aria-live="polite" hidden>
+              <div class="bg-base-lightest border-1px border-base-lighter padding-4 radius-md text-center">
+                <div class="fcco-magic-spinner margin-x-auto margin-bottom-2" aria-hidden="true"></div>
+                <h2 id="heading-magic-verifying" class="font-heading-md margin-top-0 margin-bottom-1 text-ink">
+                  Verificando Enlace Mágico Seguro...
+                </h2>
+                <p class="font-body-2xs text-base-dark margin-0">
+                  Validando token criptográfico de 256 bits de un solo uso y abriendo su sesión pericial en SHA256.US.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- Pie Criptográfico Discreto dentro del Panel -->
+          <div class="margin-top-4 padding-top-2 border-top-1px border-base-lighter display-flex flex-wrap flex-align-center flex-justify grid-gap-1">
+            <span class="font-mono-3xs text-base-dark display-inline-flex flex-align-center">
+              <Icon name="lock" className="margin-right-05 text-primary" />
+              <span>HttpOnly · CSRF · Rate-Limit 5/15m</span>
+            </span>
+            <span class="font-mono-3xs text-base-dark">
+              Expiración: 30m inactividad / 8h máx.
+            </span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<style>
+  .fcco-auth-shell {
+    border-color: #cbd5e1;
+  }
+
+  .fcco-auth-aside {
+    background-color: #112e51;
+    border-bottom: 4px solid #d9a700;
+  }
+
+  @media (min-width: 64em) {
+    .fcco-auth-aside {
+      border-bottom: none;
+      border-right: 4px solid #d9a700;
+    }
+  }
+
+  .fcco-auth-logo-ring {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    flex-shrink: 0;
+  }
+
+  .fcco-auth-kicker {
+    color: #f3c846;
+    letter-spacing: 0.08em;
+  }
+
+  .fcco-auth-muted {
+    color: #d9e2ec;
+  }
+
+  .fcco-auth-icon-gold {
+    color: #f3c846;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .fcco-auth-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .fcco-auth-notice-wrap {
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .fcco-tls-pill {
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .fcco-tls-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #21c834;
+    display: inline-block;
+  }
+
+  .fcco-tls-pill--warn {
+    background-color: rgba(217, 167, 0, 0.18);
+    border-color: rgba(243, 200, 70, 0.5);
+    color: #fde68a;
+  }
+
+  .fcco-tls-pill--warn .fcco-tls-dot {
+    background-color: #f3c846;
+  }
+
+  .fcco-auth-input {
+    max-width: 100%;
+    height: 2.875rem;
+  }
+
+  .fcco-otp-input {
+    max-width: 100%;
+    height: 3.5rem;
+    letter-spacing: 0.35em;
+    padding-left: 0.85em;
+  }
+
+  .fcco-otp-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .fcco-otp-dot {
+    width: 2rem;
+    height: 4px;
+    border-radius: 2px;
+    background-color: #cbd5e1;
+    transition: background-color 0.15s ease;
+  }
+
+  .fcco-otp-dot--filled {
+    background-color: #005ea2;
+  }
+
+  .fcco-otp-sep {
+    width: 0.75rem;
+  }
+
+  .fcco-magic-spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid #cbd5e1;
+    border-top-color: #005ea2;
+    border-radius: 50%;
+    animation: fcco-spin 0.85s linear infinite;
+  }
+
+  @keyframes fcco-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fcco-magic-spinner {
+      animation: none;
+      border-color: #005ea2;
+    }
+  }
+</style>
 
 <script>
   import { phpApi } from '../../lib/data/phpApi';
@@ -206,25 +543,58 @@ import Icon from '../uswds/Icon.astro';
   const errorAlert = document.getElementById('login-error-alert');
   const errorMsg = document.getElementById('login-error-msg');
 
+  const stepSeg1 = document.getElementById('step-seg-1');
+  const stepSeg2 = document.getElementById('step-seg-2');
+  const stepCurrentNum = document.getElementById('step-current-num');
+  const stepCurrentLabel = document.getElementById('step-current-label');
+
   const stateEmail = document.getElementById('state-email-request');
   const stateOtp = document.getElementById('state-otp-verify');
   const stateMagic = document.getElementById('state-magic-verifying');
 
   const formRequestOtp = document.getElementById('form-request-otp') as HTMLFormElement | null;
+  const groupEmail = document.getElementById('group-email');
+  const labelEmail = document.getElementById('label-email');
+  const emailInlineError = document.getElementById('email-inline-error');
   const inputEmail = document.getElementById('input-email') as HTMLInputElement | null;
   const btnRequestOtp = document.getElementById('btn-request-otp') as HTMLButtonElement | null;
+  const btnRequestOtpLabel = document.getElementById('btn-request-otp-label');
 
   const otpTargetEmailEl = document.getElementById('otp-target-email');
   const otpTtlBadge = document.getElementById('otp-ttl-badge');
   const formVerifyOtp = document.getElementById('form-verify-otp') as HTMLFormElement | null;
+  const groupOtp = document.getElementById('group-otp');
+  const labelOtp = document.getElementById('label-otp');
+  const otpInlineError = document.getElementById('otp-inline-error');
   const inputOtpCode = document.getElementById('input-otp-code') as HTMLInputElement | null;
   const btnVerifyOtp = document.getElementById('btn-verify-otp') as HTMLButtonElement | null;
+  const btnVerifyOtpLabel = document.getElementById('btn-verify-otp-label');
   const btnResendOtp = document.getElementById('btn-resend-otp') as HTMLButtonElement | null;
   const btnChangeEmail = document.getElementById('btn-change-email') as HTMLButtonElement | null;
+  const otpDots = Array.from(document.querySelectorAll<HTMLElement>('#otp-digit-dots .fcco-otp-dot'));
+
+  const tlsStatusPill = document.getElementById('tls-status-pill');
+  const tlsStatusText = document.getElementById('tls-status-text');
 
   let activeEmail = '';
   let ttlTimer: ReturnType<typeof setInterval> | null = null;
   let cooldownTimer: ReturnType<typeof setInterval> | null = null;
+
+  function initTransportIndicator() {
+    if (!tlsStatusPill || !tlsStatusText) return;
+    const isHttps = window.location.protocol === 'https:';
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isHttps) {
+      tlsStatusPill.classList.remove('fcco-tls-pill--warn');
+      tlsStatusText.textContent = 'Conexión cifrada TLS/HTTPS activa';
+    } else if (isLocal) {
+      tlsStatusPill.classList.add('fcco-tls-pill--warn');
+      tlsStatusText.textContent = 'Entorno local (HTTP) — TLS requerido en producción';
+    } else {
+      tlsStatusPill.classList.add('fcco-tls-pill--warn');
+      tlsStatusText.textContent = 'Advertencia: conexión sin cifrado HTTPS';
+    }
+  }
 
   function showAlert(message: string, variant: 'error' | 'warning' | 'info' | 'success' = 'error') {
     if (!errorAlert || !errorMsg) return;
@@ -238,10 +608,54 @@ import Icon from '../uswds/Icon.astro';
     if (errorAlert) errorAlert.hidden = true;
   }
 
+  function setFieldError(
+    group: HTMLElement | null,
+    label: HTMLElement | null,
+    input: HTMLInputElement | null,
+    errorEl: HTMLElement | null,
+    message: string | null,
+    hintId: string
+  ) {
+    const hasError = Boolean(message);
+    group?.classList.toggle('usa-form-group--error', hasError);
+    label?.classList.toggle('usa-label--error', hasError);
+    input?.classList.toggle('usa-input--error', hasError);
+    if (input) {
+      input.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+      input.setAttribute('aria-describedby', hasError && errorEl ? `${hintId} ${errorEl.id}` : hintId);
+    }
+    if (errorEl) {
+      errorEl.textContent = message || '';
+      errorEl.hidden = !hasError;
+    }
+  }
+
+  function updateStepIndicator(step: 1 | 2) {
+    if (step === 1) {
+      stepSeg1?.classList.add('usa-step-indicator__segment--current');
+      stepSeg1?.classList.remove('usa-step-indicator__segment--complete');
+      stepSeg1?.setAttribute('aria-current', 'step');
+      stepSeg2?.classList.remove('usa-step-indicator__segment--current', 'usa-step-indicator__segment--complete');
+      stepSeg2?.removeAttribute('aria-current');
+      if (stepCurrentNum) stepCurrentNum.textContent = '1';
+      if (stepCurrentLabel) stepCurrentLabel.textContent = 'Identificación del Perito';
+    } else {
+      stepSeg1?.classList.remove('usa-step-indicator__segment--current');
+      stepSeg1?.classList.add('usa-step-indicator__segment--complete');
+      stepSeg1?.removeAttribute('aria-current');
+      stepSeg2?.classList.add('usa-step-indicator__segment--current');
+      stepSeg2?.classList.remove('usa-step-indicator__segment--complete');
+      stepSeg2?.setAttribute('aria-current', 'step');
+      if (stepCurrentNum) stepCurrentNum.textContent = '2';
+      if (stepCurrentLabel) stepCurrentLabel.textContent = 'Verificación de Código (6 Dígitos)';
+    }
+  }
+
   function setViewState(view: 'email' | 'otp' | 'magic') {
     if (stateEmail) stateEmail.hidden = view !== 'email';
     if (stateOtp) stateOtp.hidden = view !== 'otp';
     if (stateMagic) stateMagic.hidden = view !== 'magic';
+    updateStepIndicator(view === 'email' ? 1 : 2);
   }
 
   function clearTimers() {
@@ -253,6 +667,21 @@ import Icon from '../uswds/Icon.astro';
       clearInterval(cooldownTimer);
       cooldownTimer = null;
     }
+  }
+
+  function syncOtpDots(rawValue: string) {
+    const digits = rawValue.replace(/\D/g, '').slice(0, 6);
+    otpDots.forEach((dot, idx) => {
+      dot.classList.toggle('fcco-otp-dot--filled', idx < digits.length);
+    });
+  }
+
+  function formatOtpInputValue(raw: string): string {
+    const digits = raw.replace(/\D/g, '').slice(0, 6);
+    if (digits.length > 3) {
+      return `${digits.slice(0, 3)} ${digits.slice(3)}`;
+    }
+    return digits;
   }
 
   function startOtpCountdowns(ttlSeconds: number, cooldownSeconds: number) {
@@ -269,7 +698,8 @@ import Icon from '../uswds/Icon.astro';
       const m = Math.floor(remainingTtl / 60);
       const s = String(remainingTtl % 60).padStart(2, '0');
       otpTtlBadge.textContent = `EXPIRA EN ${m}:${s}`;
-      otpTtlBadge.className = 'usa-tag bg-accent-warm-dark text-white font-mono-3xs';
+      const urgentClass = remainingTtl <= 60 ? 'bg-accent-warm-dark' : 'bg-primary-darker';
+      otpTtlBadge.className = `usa-tag ${urgentClass} text-white font-mono-3xs`;
     };
     updateTtlLabel();
     ttlTimer = setInterval(() => {
@@ -307,18 +737,21 @@ import Icon from '../uswds/Icon.astro';
     const urlParams = new URLSearchParams(window.location.search);
     const msg = urlParams.get('msg');
     if (msg === 'sesion_requerida') {
-      showAlert('Acceso Denegado: Solicite un código de 6 dígitos a su correo autorizado para ingresar a la bóveda pericial.', 'error');
+      showAlert(
+        'Acceso protegido: su sesión expiró o no ha sido iniciada. Solicite un código de 6 dígitos a su correo autorizado.',
+        'warning'
+      );
     } else if (msg === 'sesion_cerrada') {
-      showAlert('Su sesión pericial ha sido cerrada de forma segura.', 'info');
+      showAlert('Su sesión pericial ha sido cerrada de forma segura y auditada.', 'success');
     }
   }
 
   async function triggerSendOtp(email: string) {
     hideAlert();
-    if (btnRequestOtp) {
-      btnRequestOtp.disabled = true;
-      btnRequestOtp.textContent = 'Enviando código seguro...';
-    }
+    setFieldError(groupEmail, labelEmail, inputEmail, emailInlineError, null, 'hint-email');
+
+    if (btnRequestOtp) btnRequestOtp.disabled = true;
+    if (btnRequestOtpLabel) btnRequestOtpLabel.textContent = 'Enviando código seguro...';
     if (btnResendOtp) btnResendOtp.disabled = true;
 
     try {
@@ -334,6 +767,7 @@ import Icon from '../uswds/Icon.astro';
         );
         if (inputOtpCode) {
           inputOtpCode.value = '';
+          syncOtpDots('');
           inputOtpCode.focus();
         }
         return;
@@ -342,22 +776,59 @@ import Icon from '../uswds/Icon.astro';
       if (res.data?.retry_after && activeEmail) {
         startOtpCountdowns(300, res.data.retry_after);
       }
-      showAlert(res.error || 'No se pudo enviar el código de acceso.', 'error');
+
+      const variant = res.status === 429 ? 'warning' : 'error';
+      showAlert(res.error || 'No se pudo enviar el código de acceso.', variant);
     } catch {
-      showAlert('Error de conexión con el servidor de autenticación.', 'error');
+      showAlert('Error de conexión con el servidor de autenticación. Verifique su red e intente nuevamente.', 'error');
     } finally {
-      if (btnRequestOtp) {
-        btnRequestOtp.disabled = false;
-        btnRequestOtp.textContent = 'Enviar Código de Acceso al Correo';
-      }
+      if (btnRequestOtp) btnRequestOtp.disabled = false;
+      if (btnRequestOtpLabel) btnRequestOtpLabel.textContent = 'Enviar Código de Acceso al Correo';
     }
   }
+
+  inputEmail?.addEventListener('input', () => {
+    setFieldError(groupEmail, labelEmail, inputEmail, emailInlineError, null, 'hint-email');
+  });
+
+  // NIST SP 800-63B: permitir pegado (paste) libre de códigos OTP y normalizar formato "123 456"
+  inputOtpCode?.addEventListener('input', () => {
+    if (!inputOtpCode) return;
+    setFieldError(groupOtp, labelOtp, inputOtpCode, otpInlineError, null, 'hint-otp-code');
+    const formatted = formatOtpInputValue(inputOtpCode.value);
+    if (inputOtpCode.value !== formatted) {
+      inputOtpCode.value = formatted;
+    }
+    syncOtpDots(formatted);
+  });
+
+  inputOtpCode?.addEventListener('paste', (e) => {
+    if (!inputOtpCode) return;
+    const pasted = e.clipboardData?.getData('text') || '';
+    const digits = pasted.replace(/\D/g, '').slice(0, 6);
+    if (digits.length > 0) {
+      e.preventDefault();
+      const formatted = formatOtpInputValue(digits);
+      inputOtpCode.value = formatted;
+      syncOtpDots(formatted);
+      setFieldError(groupOtp, labelOtp, inputOtpCode, otpInlineError, null, 'hint-otp-code');
+    }
+  });
 
   formRequestOtp?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = (inputEmail?.value || '').trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      showAlert('Ingrese un correo electrónico válido.', 'error');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailPattern.test(email)) {
+      setFieldError(
+        groupEmail,
+        labelEmail,
+        inputEmail,
+        emailInlineError,
+        'Ingrese una dirección de correo electrónico válida (ej. perito@sha256.us).',
+        'hint-email'
+      );
+      inputEmail?.focus();
       return;
     }
     await triggerSendOtp(email);
@@ -371,6 +842,7 @@ import Icon from '../uswds/Icon.astro';
   btnChangeEmail?.addEventListener('click', () => {
     clearTimers();
     hideAlert();
+    setFieldError(groupOtp, labelOtp, inputOtpCode, otpInlineError, null, 'hint-otp-code');
     setViewState('email');
     inputEmail?.focus();
   });
@@ -378,17 +850,24 @@ import Icon from '../uswds/Icon.astro';
   formVerifyOtp?.addEventListener('submit', async (e) => {
     e.preventDefault();
     hideAlert();
+    setFieldError(groupOtp, labelOtp, inputOtpCode, otpInlineError, null, 'hint-otp-code');
 
-    const code = (inputOtpCode?.value || '').replace(/\s+/g, '');
+    const code = (inputOtpCode?.value || '').replace(/\D/g, '');
     if (!/^\d{6}$/.test(code)) {
-      showAlert('Ingrese exactamente los 6 dígitos numéricos enviados a su correo.', 'error');
+      setFieldError(
+        groupOtp,
+        labelOtp,
+        inputOtpCode,
+        otpInlineError,
+        'Ingrese exactamente los 6 dígitos numéricos enviados a su correo.',
+        'hint-otp-code'
+      );
+      inputOtpCode?.focus();
       return;
     }
 
-    if (btnVerifyOtp) {
-      btnVerifyOtp.disabled = true;
-      btnVerifyOtp.textContent = 'Verificando código...';
-    }
+    if (btnVerifyOtp) btnVerifyOtp.disabled = true;
+    if (btnVerifyOtpLabel) btnVerifyOtpLabel.textContent = 'Verificando código...';
 
     try {
       const res = await phpApi.verifyOtp(activeEmail, code);
@@ -400,22 +879,22 @@ import Icon from '../uswds/Icon.astro';
         return;
       }
 
-      showAlert(res.error || 'Código de 6 dígitos incorrecto o expirado.', 'error');
+      const variant = res.status === 429 ? 'warning' : 'error';
+      showAlert(res.error || 'Código de 6 dígitos incorrecto o expirado.', variant);
       if (inputOtpCode) {
         inputOtpCode.select();
         inputOtpCode.focus();
       }
     } catch {
-      showAlert('Error de conexión al verificar el código.', 'error');
+      showAlert('Error de conexión al verificar el código. Intente nuevamente.', 'error');
     } finally {
-      if (btnVerifyOtp) {
-        btnVerifyOtp.disabled = false;
-        btnVerifyOtp.textContent = 'Verificar e Ingresar a la Bóveda';
-      }
+      if (btnVerifyOtp) btnVerifyOtp.disabled = false;
+      if (btnVerifyOtpLabel) btnVerifyOtpLabel.textContent = 'Verificar e Ingresar a la Bóveda';
     }
   });
 
   async function initLoginView() {
+    initTransportIndicator();
     handleQueryMessage();
 
     // 1. Verificar si el usuario ya posee sesión activa confirmada (HTTP 200)
@@ -434,7 +913,7 @@ import Icon from '../uswds/Icon.astro';
     const urlParams = new URLSearchParams(window.location.search);
     const magicToken = (urlParams.get('magic') || '').trim();
     if (magicToken !== '') {
-      // Limpiar inmediatamente el token de la barra de direcciones por seguridad
+      // Limpiar inmediatamente el token de la barra de direcciones (OWASP / NIST)
       window.history.replaceState({}, '', '/');
       setViewState('magic');
 

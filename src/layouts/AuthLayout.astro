@@ -1,9 +1,14 @@
 ---
 /**
- * SHA256.US — Layout Dedicado para Autenticación y Acceso Seguro (MFA)
+ * SHA256.US — Layout Dedicado para Autenticación y Acceso Seguro Sin Contraseña
+ *
+ * Cumplimiento:
+ *  - NIST SP 800-63B (AAL2 / Autenticación Passwordless OTP + Magic Link)
+ *  - OWASP ASVS v4.0.3 (Sin caché en vistas de autenticación, Referrer-Policy no-referrer)
+ *  - USWDS 3.14 DC3 Cyber Forensics Light Theme
  */
 import SiteBanner from '../components/layout/SiteBanner.astro';
-import SiteFooter from '../components/layout/SiteFooter.astro';
+import Icon from '../components/uswds/Icon.astro';
 
 interface Props {
   title?: string;
@@ -16,6 +21,10 @@ const { title = 'Acceso Seguro — Forensic Chief Compliance Officer (SHA256.US)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="stylesheet" href="/assets/uswds/css/uswds.min.css?v=3.14.0" />
@@ -24,12 +33,51 @@ const { title = 'Acceso Seguro — Forensic Chief Compliance Officer (SHA256.US)
   <body class="bg-base-lightest display-flex flex-column minh-viewport">
     <a class="usa-skipnav" href="#main-content">Saltar al contenido principal</a>
     <SiteBanner />
-    <main class="usa-section flex-1 padding-y-4" id="main-content">
-      <div class="grid-container">
+    <main class="usa-section flex-1 padding-y-4 tablet:padding-y-6 display-flex flex-align-center" id="main-content">
+      <div class="grid-container width-full">
         <slot />
       </div>
     </main>
-    <SiteFooter />
+
+    <!-- Pie de Página Dedicado a Autenticación (Sin enlaces internos protegidos) -->
+    <footer class="usa-footer usa-footer--slim fcco-footer" role="contentinfo">
+      <div class="grid-container">
+        <div class="grid-row grid-gap-2 flex-align-center flex-justify">
+          <div class="grid-col-12 tablet:grid-col-6 display-flex flex-align-center">
+            <img
+              src="/logo.png?v=2"
+              alt="Logo SHA256.US"
+              class="fcco-footer__logo margin-right-105"
+              width="28"
+              height="28"
+              loading="lazy"
+            />
+            <div>
+              <p class="font-sans-xs text-bold text-ink margin-0 line-height-sans-2">
+                Forensic Chief Compliance Officer — SHA256.US
+              </p>
+              <p class="font-mono-3xs text-base-dark margin-0 line-height-sans-1">
+                ISO/IEC 27037 · ISO/IEC 27001 · NIST SP 800-63B · MUCC-2017
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-col-12 tablet:grid-col-6 tablet:text-right">
+            <div class="display-inline-flex flex-wrap flex-align-center grid-gap-1 font-sans-3xs text-base-dark">
+              <a class="usa-link text-primary text-bold display-inline-flex flex-align-center" href="/verificar">
+                <Icon name="verified_user" className="margin-right-05" />
+                <span>Verificador Público QR</span>
+              </a>
+              <span aria-hidden="true" class="text-base-light">·</span>
+              <span>
+                Soporte pericial: <a href="mailto:custodia@sha256.us" class="usa-link text-base-darker">custodia@sha256.us</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
     <script is:inline src="/assets/uswds/js/uswds.min.js"></script>
   </body>
 </html>
