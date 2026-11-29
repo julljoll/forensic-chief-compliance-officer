@@ -18,7 +18,7 @@ $defaultAllowedEmails = $envAllowedRaw !== ''
     ? array_values(array_filter(array_map('trim', explode(',', $envAllowedRaw))))
     : [
         'julljoll@gmail.com',
-        'sha256.us@gmail.com',
+        'jhonatanfreitez@gmail.com',
     ];
 
 $defaultConfig = [
