@@ -1,7 +1,12 @@
 ---
 /**
- * SHA256.US — Componente Oficial USWDS Header (Menú Superior del CMS)
- * https://designsystem.digital.gov/components/header/
+ * SHA256.US — Componente Oficial USWDS Header (Menú Superior Institucional DC3)
+ *
+ * Estándares aplicados:
+ *  - USWDS 3.14 Extended Header (https://designsystem.digital.gov/components/header/)
+ *  - Paleta DC3 Cyber Forensics: Dark Navy Ink (#112E51) + Accent Gold (#D9A700) + Vivid Blue (#005EA2)
+ *  - Baja carga cognitiva (6 accesos clave del ciclo pericial; navegación completa en SiteSidebar)
+ *  - Seguridad de sesión visible: identificación del perito (CIV), acceso a Seguridad OTP y cierre seguro CSRF.
  */
 import Icon from '../uswds/Icon.astro';
 
@@ -16,63 +21,102 @@ const navItems = [
   { href: '/casos', label: 'Expedientes Periciales', shortLabel: 'Expedientes', key: 'casos' },
   { href: '/flujo', label: 'Ciclo Pericial ISO', shortLabel: 'Ciclo ISO', key: 'flujo' },
   { href: '/custodia', label: 'Cadena de Custodia (PRCC)', shortLabel: 'Custodia PRCC', key: 'custodia' },
-  { href: '/planillas', label: 'Planillas Oficiales (Folio)', shortLabel: 'Planillas Folio', key: 'planillas' },
-  { href: '/normativa', label: 'Base Normativa RAG', shortLabel: 'Normativa RAG', key: 'normativa' },
-  { href: '/auditoria', label: 'Auditoría Inmutable (SHA-256)', shortLabel: 'Auditoría SHA-256', key: 'auditoria' },
-  { href: '/exportar', label: 'Exportación de Caso', shortLabel: 'Exportar', key: 'exportar' },
+  { href: '/planillas', label: 'Planillas Oficiales (Folio)', shortLabel: 'Planillas (13)', key: 'planillas' },
+  { href: '/auditoria', label: 'Auditoría Inmutable (SHA-256)', shortLabel: 'Auditoría', key: 'auditoria' },
 ];
 ---
-<header class="usa-header usa-header--extended fcco-header">
-  <div class="usa-navbar">
-    <div class="usa-logo" id="extended-logo">
-      <div class="display-flex flex-align-center">
-        <a href="/dashboard" class="margin-right-1 display-inline-block" title="Inicio FCCO">
-          <img src="/logo.png?v=2" alt="Logo SHA256.US" class="width-4 height-4 display-block" />
-        </a>
-        <em class="usa-logo__text font-heading-sm tablet:font-heading-md">
-          <a href="/dashboard" title="Forensic Chief Compliance Officer — SHA256.US">
-            SHA256.US — Forensic Chief Compliance Officer
-          </a>
-        </em>
-      </div>
+
+<header class="usa-header usa-header--extended fcco-header no-print" role="banner">
+  <div class="usa-navbar fcco-header__navbar">
+    <div class="usa-logo fcco-header__logo" id="extended-logo">
+      <a
+        href="/dashboard"
+        class="fcco-header__brand display-flex flex-align-center text-no-underline"
+        title="Inicio — Forensic Chief Compliance Officer (SHA256.US)"
+      >
+        <span class="fcco-header__logo-ring margin-right-105 flex-auto-none">
+          <img
+            src="/logo.png?v=2"
+            alt="Escudo SHA256.US"
+            width="32"
+            height="32"
+            class="display-block"
+          />
+        </span>
+        <span class="display-flex flex-column">
+          <span class="fcco-header__kicker font-mono-3xs text-uppercase">
+            SHA256.US · Laboratorio Forense
+          </span>
+          <em class="usa-logo__text fcco-header__title font-heading-sm tablet:font-heading-md">
+            Forensic Chief Compliance Officer
+          </em>
+        </span>
+      </a>
     </div>
-    <button type="button" class="usa-menu-btn">Menú</button>
+    <button type="button" class="usa-menu-btn fcco-header__menu-btn">Menú</button>
   </div>
-  <nav aria-label="Navegación principal del CMS" class="usa-nav">
-    <div class="usa-nav__inner">
-      <button type="button" class="usa-nav__close">
+
+  <nav aria-label="Navegación principal del CMS" class="usa-nav fcco-header__nav">
+    <div class="usa-nav__inner fcco-header__nav-inner">
+      <button type="button" class="usa-nav__close" aria-label="Cerrar menú">
         <img src="/assets/uswds/img/usa-icons/close.svg" role="img" alt="Cerrar" />
       </button>
-      <ul class="usa-nav__primary usa-accordion">
-        {navItems.map((item) => (
-          <li class="usa-nav__primary-item">
-            <a
-              href={item.href}
-              class={`usa-nav__link ${activeNav === item.key ? 'usa-current' : ''}`.trim()}
-            >
-              <span>{item.shortLabel || item.label}</span>
-            </a>
-          </li>
-        ))}
+
+      <!-- Navegación Principal Enfocada (6 pilares del ciclo pericial) -->
+      <ul class="usa-nav__primary usa-accordion fcco-header__primary">
+        {navItems.map((item) => {
+          const isCurrent = activeNav === item.key;
+          return (
+            <li class="usa-nav__primary-item">
+              <a
+                href={item.href}
+                class={`usa-nav__link fcco-header__link ${isCurrent ? 'usa-current fcco-header__link--current' : ''}`.trim()}
+                aria-current={isCurrent ? 'page' : undefined}
+                title={item.label}
+              >
+                <span>{item.shortLabel}</span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
-      <div class="usa-nav__secondary">
-        <ul class="usa-nav__secondary-links flex-align-center">
-          <li class="usa-nav__secondary-item display-flex flex-align-center">
-            <span id="user-civ-badge" class="usa-tag bg-primary-darker text-white text-bold margin-right-1 font-mono-3xs">
-              CIV-299410
-            </span>
-            <a href="/perfil" id="user-name" class="text-ink text-bold font-sans-2xs display-inline-flex flex-align-center" title="Editar Perfil y Credenciales del Perito">
-              Perito: Jull Joll (FCCO)
+
+      <!-- Barra Secundaria de Sesión, Credenciales CIV y Seguridad -->
+      <div class="usa-nav__secondary fcco-header__secondary">
+        <ul class="usa-nav__secondary-links fcco-header__secondary-links flex-align-center">
+          <li class="usa-nav__secondary-item fcco-header__officer-item">
+            <a
+              href="/perfil"
+              class={`fcco-header__officer-pill ${activeNav === 'perfil' ? 'fcco-header__officer-pill--active' : ''}`.trim()}
+              title="Editar Perfil y Credenciales del Perito"
+              aria-current={activeNav === 'perfil' ? 'page' : undefined}
+            >
+              <span id="user-civ-badge" class="fcco-header__civ-badge font-mono-3xs text-bold">
+                CIV-299410
+              </span>
+              <span id="user-name" class="fcco-header__officer-name font-sans-2xs text-bold">
+                Perito: Jull Joll (FCCO)
+              </span>
             </a>
           </li>
           <li class="usa-nav__secondary-item">
-            <a href="/seguridad" class="font-sans-2xs text-primary display-flex flex-align-center" title="Seguridad de Acceso (Código OTP por Correo)">
+            <a
+              href="/seguridad"
+              class={`fcco-header__sec-link font-sans-2xs display-inline-flex flex-align-center ${activeNav === 'seguridad' ? 'fcco-header__sec-link--active' : ''}`.trim()}
+              title="Seguridad de Acceso (Código OTP por Correo y Sesiones)"
+              aria-current={activeNav === 'seguridad' ? 'page' : undefined}
+            >
               <Icon name="lock" className="margin-right-05" />
-              <span>Seguridad Acceso</span>
+              <span>Seguridad OTP</span>
             </a>
           </li>
           <li class="usa-nav__secondary-item">
-            <button type="button" id="btn-logout" class="usa-button usa-button--unstyled font-sans-2xs text-secondary text-bold display-flex flex-align-center" style="cursor: pointer;">
+            <button
+              type="button"
+              id="btn-logout"
+              class="usa-button usa-button--unstyled fcco-header__logout-btn btn-logout font-sans-2xs text-bold display-inline-flex flex-align-center"
+              title="Cerrar sesión pericial de forma segura (CSRF)"
+            >
               <Icon name="logout" className="margin-right-05" />
               <span>Cerrar Sesión</span>
             </button>
@@ -82,3 +126,205 @@ const navItems = [
     </div>
   </nav>
 </header>
+
+<style>
+  .fcco-header {
+    background-color: #112e51;
+    border-bottom: 3px solid #d9a700;
+    box-shadow: 0 2px 6px rgba(17, 46, 81, 0.16);
+  }
+
+  .fcco-header__navbar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: 87.5rem;
+  }
+
+  .fcco-header__logo {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .fcco-header__brand {
+    color: #ffffff;
+  }
+
+  .fcco-header__brand:focus-visible {
+    outline: 2px solid #f3c846;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .fcco-header__logo-ring {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  }
+
+  .fcco-header__kicker {
+    color: #f3c846;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+
+  .fcco-header__title {
+    color: #ffffff;
+    font-style: normal;
+    line-height: 1.2;
+  }
+
+  .fcco-header__menu-btn {
+    background-color: #005ea2;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .fcco-header__menu-btn:hover {
+    background-color: #1a4480;
+  }
+
+  @media (min-width: 64em) {
+    .fcco-header__nav {
+      background-color: #0d2440;
+      border-top: none;
+    }
+
+    .fcco-header__nav-inner {
+      max-width: 87.5rem;
+    }
+
+    .fcco-header__primary > .usa-nav__primary-item > .fcco-header__link {
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.85rem 1rem;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fcco-header__primary > .usa-nav__primary-item > .fcco-header__link:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .fcco-header__primary > .usa-nav__primary-item > .fcco-header__link::after {
+      background-color: #d9a700;
+      height: 3px;
+      bottom: 0;
+    }
+
+    .fcco-header__primary > .usa-nav__primary-item > .fcco-header__link--current {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .fcco-header__primary > .usa-nav__primary-item > .fcco-header__link:focus-visible {
+      outline: 2px solid #f3c846;
+      outline-offset: -2px;
+    }
+
+    .fcco-header__secondary {
+      bottom: 3.45rem;
+    }
+
+    .fcco-header__secondary-links {
+      gap: 0.75rem;
+    }
+
+    .fcco-header__secondary-links .usa-nav__secondary-item {
+      border-left: none;
+      padding-left: 0;
+    }
+  }
+
+  .fcco-header__officer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.65rem 0.25rem 0.35rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .fcco-header__officer-pill:hover,
+  .fcco-header__officer-pill--active {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: #f3c846;
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .fcco-header__civ-badge {
+    background-color: #d9a700;
+    color: #112e51;
+    padding: 0.15rem 0.45rem;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+  }
+
+  .fcco-header__officer-name {
+    color: #ffffff;
+  }
+
+  .fcco-header__sec-link {
+    color: #d9e2ec;
+    text-decoration: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .fcco-header__sec-link:hover,
+  .fcco-header__sec-link--active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+  }
+
+  .fcco-header__logout-btn {
+    color: #fecaca;
+    cursor: pointer;
+    padding: 0.3rem 0.65rem;
+    border-radius: 4px;
+    border: 1px solid rgba(254, 202, 202, 0.35);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .fcco-header__logout-btn:hover {
+    background-color: #b50909;
+    border-color: #b50909;
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  /* En el drawer móvil blanco de USWDS, asegurar alto contraste de enlaces */
+  @media (max-width: 63.99em) {
+    .fcco-header__officer-pill {
+      background-color: #f0f4f8;
+      border-color: #cbd5e1;
+      color: #112e51;
+    }
+
+    .fcco-header__officer-name {
+      color: #112e51;
+    }
+
+    .fcco-header__sec-link {
+      color: #005ea2;
+    }
+
+    .fcco-header__logout-btn {
+      color: #b50909;
+      border-color: #d9381e;
+    }
+  }
+</style>
